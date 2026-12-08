@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amsterdam birds</title><link rel="stylesheet" href="styles/analytics.css"><link rel="stylesheet" href="styles/science.css"><link rel="stylesheet" href="styles/camera.css"><style>
+@font-face{font-family:Quicksand;src:url('assets/fonts/Quicksand-VariableFont_wght.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
+:root{--paper:#f4eddf;--ink:#49453e;--light-ink:#877d6c;--grid:#b9ad9a;--rain:#6296b5;--rain-edge:#457f9f;--action-green:#405843;--action-green-hover:#304936}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--paper);color:var(--ink)}body{font-family:Quicksand,system-ui,sans-serif;font-weight:500;overflow:hidden}
+main{--background-opacity:.13;--edge-opacity:.3;--frame-inset:clamp(8px,1vw,14px);--edge-fade:clamp(40px,7vmin,88px);position:relative;width:100vw;height:100dvh;min-height:480px;overflow:hidden;background:radial-gradient(ellipse at 46% 25%,#faf6ed 0%,var(--paper) 72%,#ece0cc 100%)}
+.dashboard-background{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:var(--background-opacity);mix-blend-mode:multiply}
+@supports (mask-image:linear-gradient(black,transparent)){
+  .dashboard-background{
+    --center-mask:rgb(0 0 0 / calc(var(--background-opacity) / var(--edge-opacity)));
+    opacity:var(--edge-opacity);
+    mask-image:
+      linear-gradient(to right,black var(--frame-inset),transparent var(--edge-fade),transparent calc(100% - var(--edge-fade)),black calc(100% - var(--frame-inset))),
+      linear-gradient(to bottom,black var(--frame-inset),transparent var(--edge-fade),transparent calc(100% - var(--edge-fade)),black calc(100% - var(--frame-inset))),
+      linear-gradient(var(--center-mask),var(--center-mask));
+  }
+}
+main:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E")}
+#dashboard-view{--bird-grid-top:4%;--bird-grid-height:60%;--bird-grid-rows:2;--bird-row-gap:clamp(8px,1.5vh,15px)}
+.weather,.birds{position:absolute;top:var(--bird-grid-top);height:var(--bird-grid-height);display:grid;grid-template-rows:repeat(var(--bird-grid-rows),minmax(0,1fr));row-gap:var(--bird-row-gap)}
+.weather{--clock-size:clamp(41px,min(5.8vw,13vh),92px);left:4%;width:14%;z-index:2;grid-template-columns:minmax(0,1fr);text-align:center;font-size:clamp(31px,min(4.5vw,9.5vh),67px)}
+.weather-group{grid-column:1;align-self:center;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3vh,12px)}
+.weather-group:last-child{grid-row:-2 / -1}
+.time{width:max-content;font-size:var(--clock-size);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:1.1}
+.date{display:block;width:max-content;font-size:calc(var(--clock-size)*.36);font-weight:650;letter-spacing:-.025em;line-height:1.2}
+.temperature{line-height:1}
+.weather-icon{display:block;width:min(100%,1.65em);height:auto;fill:none;stroke:#625a4e;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.birds{left:21%;right:max(7.7%,calc(3.1% + 47px));z-index:1;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(10px,1.6vw,30px)}
+.bird{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;gap:3px}
+/* The retro files have tall transparent margins around the painted birds. */
+.bird img{display:block;width:76%;min-height:0;flex:1;object-fit:contain;transform:translateY(-5%) scale(calc(1.24 * var(--bird-size,1))) scaleX(var(--bird-direction,1));transition:transform .25s ease}
+.bird .name{max-width:100%;flex:none;font-size:clamp(16px,1.7vw,25px);font-weight:650;overflow-wrap:anywhere;text-align:center;color:var(--ink)}
+.bird-arrival{animation:bird-arrival .3s ease-out}
+@keyframes bird-arrival{from{opacity:0;transform:translateY(6px)}}
+.rain{position:absolute;left:4.3%;right:7.7%;bottom:5.8%;height:30%;z-index:2;display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:8px}
+.rain-labels{position:relative;grid-area:1/1;font-size:clamp(12px,1.27vw,18px);font-weight:650;line-height:1.2;text-align:right}.rain-labels span{position:relative;display:block;height:0;transform:translateY(-.6em);white-space:nowrap}
+.plot-area{position:relative;grid-area:1/2}.rain-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-size:clamp(13px,1.35vw,21px)}.grid-line{stroke:var(--grid);stroke-width:1;opacity:.65}.base-line{stroke:var(--light-ink);stroke-width:1.5}.rain-fill{fill:var(--rain);opacity:.88}.rain-outline{fill:none;stroke:var(--rain-edge);stroke-width:1.1;stroke-linejoin:round}.axis-time{font-weight:550;fill:var(--ink)}
+.rain-caption{position:absolute;inset:0 0 auto;font-size:clamp(13px,1.2vw,19px);font-weight:650}
+.rain-now{stroke:var(--light-ink);stroke-dasharray:4 4}
+.rain-tick{stroke:var(--rain-edge);stroke-width:1.5}
+@media(max-width:700px){main{min-height:480px}#dashboard-view{--bird-grid-top:5%;--bird-grid-height:58%;--bird-grid-rows:3}.weather{--clock-size:clamp(34px,8vw,58px);width:24%;font-size:clamp(28px,6vw,45px)}.weather-icon{width:min(100%,1.65em,10vh)}.birds{left:32%;right:14%;grid-template-columns:repeat(2,minmax(0,1fr))}.bird .name{font-size:clamp(13px,2.8vw,19px)}.rain{left:4%;right:7%;height:29%;bottom:8%}.rain-labels{font-size:clamp(11px,2.2vw,15px)}}
+@media(max-height:650px) and (min-width:701px){.rain{bottom:4%;height:32%}}
+@media(prefers-reduced-motion:reduce){.bird-arrival{animation:none}}
+
+/* The new views share the original paper, ink, type and illustrations. */
+[hidden]{display:none!important}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--rain-edge);outline-offset:5px}
+.view{position:absolute;inset:0;z-index:1}
+.content-view{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9ad9a transparent}
+.icon-button{width:42px;height:42px;border:1px solid rgba(81,73,61,.35);border-radius:50%;background:rgba(250,245,234,.8);display:grid;place-items:center;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+.icon-button:hover{background:#fff9ed;border-color:var(--ink)}
+.icon-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-shortcuts{position:absolute;right:3.1%;top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:16px}
+.icon-button.dashboard-action,.analytics-view .dashboard-action{background:var(--action-green);border-color:var(--action-green);color:var(--paper)}
+.icon-button.dashboard-action:hover,.analytics-view .dashboard-action:hover:not(:disabled){background:var(--action-green-hover);border-color:var(--action-green-hover)}
+.back-button{position:absolute;left:4.8%;top:4%;z-index:3}
+.bird{isolation:isolate;padding:0;border:0;background:none;color:inherit;cursor:pointer;font:inherit;overflow:visible}
+.weather::before,.rain::before,.bird::before{content:'';position:absolute;inset:-8% -2%;z-index:-1;pointer-events:none;opacity:.3;background:radial-gradient(ellipse closest-side,var(--paper) 25%,transparent)}
+.bird .name,.rain-labels,.axis-time,.rain-caption{text-shadow:0 0 3px var(--paper),0 0 7px var(--paper)}
+.bird .name{border-bottom:1px solid transparent;padding-bottom:3px;transition:border-color .2s}
+.bird:hover .name{border-color:var(--light-ink)}
+.bird:focus-visible{outline-offset:2px;border-radius:12px}
+.bird img{pointer-events:none;user-select:none}
+/* A bird opens as a quiet, full-page field-guide entry. */
+.profile-inner{--profile-width:1440px;--profile-gutter:clamp(35px,6.5vw,100px);--profile-gap:clamp(30px,5.5vw,90px);width:100%;max-width:var(--profile-width);min-height:100%;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1fr);align-content:center;column-gap:var(--profile-gap);padding:100px clamp(76px,12vw,180px) 76px var(--profile-gutter)}
+.profile-art{position:relative;min-width:0;margin-inline:calc(var(--profile-gutter) / -2 - max(0px,(100vw - var(--profile-width)) / 2)) calc(var(--profile-gap) / -2)}
+.profile-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;user-select:none}
+.profile-copy{max-width:470px}
+.profile-copy h1{font-size:clamp(40px,4.8vw,70px);margin-bottom:12px}
+.profile-name-en{font-size:16px;font-weight:650;margin-bottom:5px;color:#6e6659}
+.profile-latin{font-size:17px;font-style:italic;color:#8a7f6f;line-height:1.5}
+.profile-description{margin-top:26px;font-size:clamp(18px,1.5vw,22px);line-height:1.65}
+.profile-facts{margin-top:24px;border-top:1px solid #cec3b0}
+.fact{display:grid;grid-template-columns:66px minmax(0,1fr);gap:18px;padding:12px 0;border-bottom:1px solid rgba(185,173,154,.4);align-items:baseline}
+.profile-facts dt{color:#7c7365;font-size:12px;font-weight:650}
+.profile-facts dd{font-size:16px;line-height:1.45}
+.profile-links{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;font-size:14px;font-weight:650;line-height:1.6;align-items:center}
+.profile-links a{color:var(--rain-edge);text-decoration:none;border-bottom:1px solid rgba(69,127,159,.35);padding-bottom:2px}
+.profile-links a:hover{border-color:var(--rain-edge)}
+.profile-links .source-link{font-size:12px;font-weight:550;color:#7c7365;border-bottom-color:rgba(124,115,101,.25)}
+.profile-data{margin-top:28px;color:#817667;font-size:12px;line-height:1.6}
+@media(max-width:950px){.profile-inner{--profile-gap:24px;padding-right:86px}.profile-description{font-size:18px}.profile-facts dd{font-size:15px}.profile-links{gap:16px}}
+@media(max-width:700px){
+ .dashboard-shortcuts{right:clamp(7px,2vw,14px);gap:14px}
+ .dashboard-shortcuts .icon-button{width:36px;height:36px}
+
+
+
+
+
+ .profile-inner{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100%;padding:74px 66px 36px 26px;gap:24px}
+ .profile-art{flex:none;width:100%;height:clamp(155px,30vh,270px);margin-inline:0}.profile-copy{width:100%;max-width:440px}.profile-copy h1{font-size:40px}.profile-name-en{font-size:14px}.profile-latin{font-size:15px}.profile-description{margin-top:20px;font-size:18px;line-height:1.55}.profile-facts{margin-top:18px}.profile-links{margin-top:22px}.profile-data{margin-top:20px}.back-button{left:24px;top:22px;width:36px;height:36px}
+}
+@media(max-height:650px) and (min-width:701px){.profile-inner{padding-top:65px;padding-bottom:35px}.profile-copy h1{font-size:42px}.profile-description{font-size:17px;margin-top:14px}.profile-facts{margin-top:15px}.fact{padding:8px 0}.profile-links{margin-top:18px}.profile-data{margin-top:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* The embedded dashboard has its own viewport and keeps all controls inside it. */
+.embedded-dashboard main { min-height: 0; }
+@media (max-width: 700px) {
+  .embedded-dashboard .dashboard-shortcuts { right: 3%; }
+  .embedded-dashboard .birds { right: max(15%, 50px); }
+  .embedded-dashboard .rain-svg { font-size: clamp(9px, 2.5vw, 13px); }
+}
+
+/* Keep the controls reachable on the short viewport of the photographed device. */
+@media (max-height: 340px) {
+  .embedded-dashboard #dashboard-view { --bird-grid-top: 5%; --bird-grid-height: 61%; --bird-grid-rows: 2; --bird-row-gap: 2px; }
+  .embedded-dashboard .weather { --clock-size: clamp(19px, 6.1vw, 38px); left: 3%; width: 23%; font-size: clamp(15px, 5vw, 30px); }
+  .embedded-dashboard .weather-group { gap: 1px; }
+  .embedded-dashboard .weather-icon { width: min(100%, 1.13em); }
+  .embedded-dashboard .birds { left: 28%; right: max(15%, 42px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+  .embedded-dashboard .bird { gap: 0; }
+  .embedded-dashboard .bird img { transform: translateY(-2%) scale(calc(1.05 * var(--bird-size,1))) scaleX(var(--bird-direction,1)); }
+  .embedded-dashboard .bird .name { font-size: clamp(9px, 2.8vw, 15px); padding: 0; }
+  .embedded-dashboard .rain { left: 3%; right: 6%; bottom: 4%; height: 27%; }
+  .embedded-dashboard .rain-labels { font-size: clamp(8px, 2.5vw, 13px); }
+  .embedded-dashboard .dashboard-shortcuts { gap: 6px; }
+  .embedded-dashboard .dashboard-shortcuts .icon-button { width: 30px; height: 30px; }
+  .embedded-dashboard .dashboard-shortcuts svg { width: 15px; height: 15px; }
+  .embedded-dashboard .profile-inner { padding: 42px 12vw 20px 14px; }
+  .embedded-dashboard .profile-art { height: 105px; }
+  .embedded-dashboard .profile-copy h1 { font-size: 29px; }
+  .embedded-dashboard .profile-description { font-size: 15px; }
+}
+
+/* Match the three outlined shortcuts in the embedded home guide. */
+.embedded-dashboard #app[data-view="dashboard"] .dashboard-shortcuts {
+  --control-size: clamp(24px, 5.2vw, 42px);
+  left: 82.6%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  gap: max(2px, calc(5.85vw - var(--control-size)));
+}
+.embedded-dashboard #app[data-view="dashboard"] .dashboard-shortcuts .icon-button {
+  width: var(--control-size);
+  height: var(--control-size);
+}
+.embedded-dashboard .birds {
+  top: calc(var(--bird-grid-top) + 4%);
+  right: 22%;
+  height: calc(var(--bird-grid-height) - 3%);
+}
+
+h1:focus{outline:none}
+</style></head>
+<body><main id="app" data-view="dashboard">
+<iframe class="dashboard-background" data-src="assets/amsterdam_courtyard_background.html?density=0.79&amp;speed=2.5&amp;opacity=1" title="Animated Amsterdam courtyard map" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" loading="lazy"></iframe>
+<section id="dashboard-view" class="view" aria-label="Garden dashboard">
+<div id="camera-alert" class="camera-alert" role="status" aria-live="polite" hidden>
+ <button id="camera-alert-btn" class="camera-alert-btn" type="button">
+  <span class="camera-alert-dot" aria-hidden="true"></span>
+  <span class="camera-alert-copy">
+   <strong>A bird has been detected outside in the Chirp Feeder!!</strong>
+   <span class="camera-alert-sub">Click to open live camera</span>
+  </span>
+ </button>
+ <button id="camera-alert-close" class="camera-alert-close" type="button" aria-label="Dismiss bird alert" title="Dismiss">&times;</button>
+</div>
+<section class="weather" aria-label="Amsterdam time and weather">
+ <div class="weather-group">
+  <div id="clock" class="time">--:--</div>
+  <time id="weather-date" class="date"></time>
+ </div>
+ <div class="weather-group">
+ <div id="temperature" class="temperature" aria-label="Loading temperature">—</div>
+ <svg id="weather-icon" class="weather-icon" viewBox="7 0 138 112" aria-label="Loading weather conditions" role="img">
+  <defs>
+   <path id="weather-cloud" d="M32 101C20 101 11 92 11 81S20 60 32 60c3 0 6 1 8 2 4-13 16-21 30-21 15 0 28 10 32 24 3-1 6-2 10-2 11 0 20 8 20 19s-9 19-20 19Z"/>
+   <mask id="weather-sun-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="156" height="112">
+    <rect width="156" height="112" fill="white" stroke="none"/>
+    <use href="#weather-cloud" fill="black" stroke="black"/>
+   </mask>
+   <g id="weather-sun">
+    <circle cx="100" cy="46" r="24"/>
+    <path d="M100 12V6m0 74v6m34-40h6m-74 0h-6m64-24 5-5M76 22l-5-5m53 53 5 5m-53-5-5 5"/>
+   </g>
+   <path id="weather-moon" d="M110 16a31 31 0 1 0 24 46 28 28 0 0 1-24-46Z"/>
+  </defs>
+  <g id="weather-glyph"/>
+ </svg>
+ </div>
+</section>
+<section id="birds" class="birds" aria-label="Latest bird detections"></section>
+<section class="rain" aria-label="Amsterdam rainfall forecast">
+ <div id="rain-labels" class="rain-labels" hidden><span>Heavy</span><span>Moderate</span><span>Light</span></div>
+ <div class="plot-area">
+  <svg id="rain-plot" class="rain-svg" role="img" aria-label="Rain intensity over the next 12 hours" hidden></svg>
+  <span id="rain-status" class="rain-caption" role="status">Loading rain forecast…</span>
+ </div>
+</section>
+</section>
+<section id="overview-view" class="view content-view analytics-view" aria-labelledby="analytics-title" hidden>
+ <div class="analytics-inner">
+  <header class="analytics-header">
+   <div>
+    <h1 id="analytics-title" tabindex="-1">Analytics</h1>
+    <p id="analytics-status" class="analytics-status" role="status"></p>
+   </div>
+   <div class="analytics-actions">
+    <div id="analytics-tools" class="analytics-tools">
+     <label for="analytics-range">Period</label>
+     <select id="analytics-range">
+      <option value="1">Today</option>
+      <option value="7" selected>Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="all">All time</option>
+     </select>
+     <button id="analytics-refresh" type="button">Refresh</button>
+    </div>
+    <button id="analytics-back" class="analytics-return dashboard-action" type="button">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>Back
+    </button>
+   </div>
+  </header>
+  <nav id="analytics-nav" class="analytics-nav" aria-label="Analytics pages">
+   <a href="#analytics/summary" data-page="summary">Summary</a>
+   <a href="#analytics/species" data-page="species">Species</a>
+   <a href="#analytics/activity" data-page="activity">Activity</a>
+   <a href="#analytics/trends" data-page="trends">Trends</a>
+   <a href="#analytics/biodiversity" data-page="biodiversity">Biodiversity</a>
+   <a href="#analytics/nocturnal" data-page="nocturnal">Night activity</a>
+   <a href="#analytics/spectrogram" data-page="spectrogram">Spectrogram</a>
+  </nav>
+  <div id="analytics-content"></div>
+ </div>
+</section>
+<section id="science-view" class="view content-view analytics-view science-view" aria-labelledby="science-title" hidden>
+ <div class="analytics-inner">
+  <header class="analytics-header">
+   <div>
+    <h1 id="science-title" tabindex="-1">Scientific data</h1>
+    <p id="science-status" class="analytics-status" role="status">Sample data</p>
+   </div>
+   <div class="analytics-actions">
+    <div class="analytics-tools">
+     <label for="science-range">Period</label>
+     <select id="science-range">
+      <option value="1">Today</option>
+      <option value="7" selected>Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="90">Last 90 days</option>
+      <option value="all">All time</option>
+     </select>
+    </div>
+    <button id="science-back" class="analytics-return dashboard-action" type="button">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>Back
+    </button>
+   </div>
+  </header>
+  <section id="science-trend" class="analytics-panel science-trend" aria-labelledby="science-metric-title">
+   <header class="science-trend-header">
+    <div>
+     <h2 id="science-metric-title"></h2>
+     <p id="science-metric-note" class="analytics-note" hidden></p>
+     <label id="science-pm-control" class="science-pm-control analytics-note" hidden>Particle size
+      <select id="science-pm-size">
+       <option value="pm1">PM1</option>
+       <option value="pm25" selected>PM2.5</option>
+       <option value="pm4">PM4</option>
+       <option value="pm10">PM10</option>
+      </select>
+     </label>
+    </div>
+    <div id="science-point" class="science-point">
+     <strong id="science-point-value"></strong>
+     <time id="science-point-time" class="analytics-note"></time>
+    </div>
+   </header>
+   <p id="science-empty" class="science-empty analytics-note" hidden>No readings in this period.</p>
+   <div id="science-chart" class="science-chart">
+    <span id="science-unit" class="science-unit" aria-hidden="true"></span>
+    <div id="science-y-labels" class="science-y-labels" aria-hidden="true"></div>
+    <div id="science-plot" class="science-plot" role="slider" tabindex="0" aria-label="Explore trend readings" aria-valuemin="0" aria-controls="science-point-value science-point-time">
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="science-gridlines" d="M0 0H1000 M0 25H1000 M0 50H1000 M0 75H1000 M0 100H1000 M0 0V100 M250 0V100 M500 0V100 M750 0V100 M1000 0V100"/>
+      <path id="science-area" class="science-area"/>
+      <path id="science-line" class="science-line"/>
+     </svg>
+     <span id="science-marker" class="science-marker" aria-hidden="true"></span>
+    </div>
+    <div id="science-x-labels" class="science-x-labels" aria-hidden="true"></div>
+   </div>
+   <dl id="science-stats" class="science-stats"></dl>
+  </section>
+  <section id="science-readings" class="science-readings" aria-label="Latest sensor readings"></section>
+ </div>
+</section>
+<section id="camera-view" class="view content-view analytics-view camera-view" aria-labelledby="camera-title" hidden>
+ <div class="analytics-inner">
+  <header class="analytics-header">
+   <div>
+    <h1 id="camera-title" tabindex="-1">Bird camera</h1>
+    <p id="camera-status" class="analytics-status" role="status">Resting · waiting for PIR motion</p>
+   </div>
+   <div class="analytics-actions">
+    <button id="camera-back" class="analytics-return dashboard-action" type="button">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>Back
+    </button>
+   </div>
+  </header>
+  <div class="camera-stage">
+   <section class="analytics-panel" aria-label="Live bird camera feed">
+    <div class="camera-feed-header">
+     <h2>Live view</h2>
+     <span id="camera-live-pill" class="camera-pill" data-live="false">Resting</span>
+    </div>
+    <div class="camera-viewport">
+     <img id="camera-stream-img" alt="Live ESP32-CAM bird video stream" hidden>
+     <img id="camera-still-img" alt="Most recent bird camera snapshot" hidden>
+     <div id="camera-placeholder" class="camera-placeholder">
+      <strong>Camera is resting</strong>
+      Live video appears automatically when a bird stays in front of the PIR sensor for 2 seconds.
+     </div>
+    </div>
+   </section>
+   <aside class="analytics-panel" aria-label="Camera details">
+    <div class="camera-feed-header">
+     <h2>Activity</h2>
+    </div>
+    <dl class="camera-meta-list">
+     <div class="camera-meta-row"><dt>State</dt><dd id="camera-meta-state">Deep sleep</dd></div>
+     <div class="camera-meta-row"><dt>Recognition</dt><dd id="camera-meta-ai">Waiting for snapshot</dd></div>
+     <div class="camera-meta-row"><dt>Latest capture</dt><dd id="camera-meta-last">None yet</dd></div>
+     <div class="camera-meta-row"><dt>Saved snapshots</dt><dd id="camera-meta-count">0</dd></div>
+    </dl>
+   </aside>
+  </div>
+  <section class="analytics-panel camera-gallery-panel" aria-label="Recent bird snapshots">
+   <h2>Recent snapshots</h2>
+   <p id="camera-gallery-empty" class="analytics-note">No bird snapshots captured yet.</p>
+   <div id="camera-gallery" class="camera-gallery"></div>
+  </section>
+ </div>
+</section>
+<section id="profile-view" class="view content-view" aria-labelledby="profile-title" hidden>
+ <button class="icon-button back-button" id="profile-back" type="button" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg></button>
+ <article class="profile-inner">
+  <figure class="profile-art">
+   <svg id="profile-artwork" role="img"><image id="profile-image"/></svg>
+  </figure>
+  <div class="profile-copy">
+   <h1 id="profile-title" tabindex="-1"></h1>
+   <p id="profile-english" class="profile-name-en"></p>
+   <p id="profile-latin" class="profile-latin"></p>
+   <p id="profile-description" class="profile-description"></p>
+   <dl class="profile-facts">
+    <div class="fact"><dt>Habitat</dt><dd id="profile-habitat"></dd></div>
+    <div class="fact"><dt>Food</dt><dd id="profile-diet"></dd></div>
+    <div class="fact"><dt>Listen for</dt><dd id="profile-sound"></dd></div>
+   </dl>
+   <div class="profile-links"><a id="profile-ebird" target="_blank" rel="noopener noreferrer">More on eBird <span aria-hidden="true">&#8599;</span></a><a id="profile-source" class="source-link" target="_blank" rel="noopener noreferrer">Source: Vogelbescherming <span aria-hidden="true">&#8599;</span></a></div>
+   <p class="profile-data"><a id="profile-history-link" href="#analytics/species">View garden history</a></p>
+  </div>
+ </article>
+</section>
+<nav id="dashboard-shortcuts" class="dashboard-shortcuts" aria-label="Dashboard pages">
+ <button class="icon-button dashboard-action" id="view-toggle" type="button" aria-label="Show bird analytics" title="Bird analytics" aria-controls="overview-view">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h8a7 7 0 0 0 7-7V8l3-2-3-.5a3.7 3.7 0 0 0-6.9 1.2C10.4 9.4 7 12.6 3 16Zm6 0v4m4-4v4m-4-7c2.7 1 4.4.3 5.5-1.5"/><circle cx="15" cy="6" r=".7" fill="currentColor" stroke="none"/></svg>
+ </button>
+ <button class="icon-button dashboard-action" id="science-toggle" type="button" aria-label="Show scientific data" title="Scientific data" aria-controls="science-view">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+ </button>
+ <button class="icon-button dashboard-action camera-shortcut" id="camera-toggle" type="button" aria-label="Show bird camera" title="Bird camera" aria-controls="camera-view">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.4-2h4.2l1.4 2h2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+  <span id="camera-live-dot" class="camera-live-dot" hidden aria-hidden="true"></span>
+ </button>
+</nav>
+</main>
+<script>
+'use strict';
+const birds=[{"nl":"Koolmees","en":"Great tit","latin":"Parus major","id":"koolmees","ebird":"gretit1","description":"A yellow breast with a black stripe, white cheeks and a black cap. Often nests in a garden nest box.","habitat":"Woodland, parks and gardens","diet":"Caterpillars, insects and seeds","sound":"Repeated, rhythmic phrases","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/koolmees"},{"nl":"Huismus","en":"House sparrow","latin":"Passer domesticus","id":"huismus","ebird":"houspa","description":"A sturdy little bird with a thick bill. Males have a grey crown and black bib; females are a quieter brown.","habitat":"Towns, gardens and buildings","diet":"Seeds, grain and insects","sound":"Familiar, lively chirping","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/huismus"},{"nl":"Pimpelmees","en":"Blue tit","latin":"Cyanistes caeruleus","id":"pimpelmees","ebird":"blutit","description":"Look for the blue cap, yellow belly and narrow dark eye stripe. Agile enough to forage on the finest twigs.","habitat":"Leafy woodland, parks and gardens","diet":"Insects, spiders and seeds","sound":"A clear, often descending trill","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/pimpelmees"},{"nl":"Merel","en":"Blackbird","latin":"Turdus merula","id":"merel","ebird":"eurbla","description":"Males are black with a yellow-orange bill; females are brown. Listen for the male singing from a high perch in spring.","habitat":"Lawns, shrubs and leafy gardens","diet":"Worms, insects, berries and fruit","sound":"Rich, fluting phrases","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/merel"},{"nl":"Vink","en":"Chaffinch","latin":"Fringilla coelebs","id":"vink","ebird":"comcha","description":"Two white wing bars help identify both sexes. Breeding males have a blue-grey cap and warm orange-red cheeks and breast.","habitat":"Woodland, parks and tree-filled gardens","diet":"Seeds; insects in the breeding season","sound":"A descending song with a final flourish","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/vink"},{"nl":"Kauw","en":"Jackdaw","latin":"Coloeus monedula","id":"kauw","ebird":"eurjac","description":"A small, sociable member of the crow family. Its pale eyes and grey nape stand out against its dark plumage.","habitat":"Towns, farmland and mature trees","diet":"Insects, worms, seeds and scraps","sound":"A short, sharp \"ka!\"","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/kauw"},{"nl":"Houtduif","en":"Wood pigeon","latin":"Columba palumbus","id":"houtduif","ebird":"cowpig1","description":"A large pigeon with a pinkish breast. Adults show a white neck patch and bold white markings on the wings.","habitat":"Parks, gardens, woods and fields","diet":"Seeds, grain, buds and leaves","sound":"Deep, resonant cooing","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/houtduif"},{"nl":"Spreeuw","en":"Starling","latin":"Sturnus vulgaris","id":"spreeuw","ebird":"eursta","description":"Dark plumage shines green and purple, with pale spots in winter. Often gathers in flocks and probes lawns for food.","habitat":"Grassland, towns and gardens","diet":"Insects and larvae; also berries and fruit","sound":"Whistles and imitations of other birds","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/spreeuw"},{"nl":"Ekster","en":"Magpie","latin":"Pica pica","id":"ekster","ebird":"eurmag1","description":"Black and white with a long tail. A closer look reveals blue, green and purple gloss in the dark feathers.","habitat":"Parks, gardens and open land with trees","diet":"Insects, worms, seeds and varied scraps","sound":"Rattling, scratchy calls","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/ekster"},{"nl":"Roodborst","en":"Robin","latin":"Erithacus rubecula","id":"roodborst","ebird":"eurrob1","description":"An orange-red face and breast with a pale belly. Males and females look alike and both defend their territory.","habitat":"Gardens, parks and woodland undergrowth","diet":"Insects, spiders, berries and seeds","sound":"Liquid phrases separated by pauses","source":"https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/roodborst"}];
+const $ = id => document.getElementById(id);
+const byId = new Map(birds.map(b => [b.id, b]));
+const byScientificName = new Map(birds.map(bird => [bird.latin, bird]));
+const dashboardParams = new URLSearchParams(location.search);
+const forceDemoMode = dashboardParams.get('demo') === '1';
+if (dashboardParams.get('embed') === '1') {
+  document.documentElement.classList.add('embedded-dashboard');
+  document.querySelector('.dashboard-background').remove();
+} else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const map = document.querySelector('.dashboard-background');
+  map.src = map.dataset.src;
+}
+const birdnetBase = location.protocol === 'file:' ? 'http://backyardsensor.local:8080' : '';
+const birdnetApi = path => birdnetBase + '/api/v2' + path;
+const retroImages = {
+  koolmees:'Great_Tit.webp',
+  huismus:'House_Sparrow.webp',
+  pimpelmees:'Blue_Tit.webp',
+  merel:'Common_Blackbird.webp',
+  vink:'Common_Chaffinch.webp',
+  kauw:'Western_Jackdaw.webp',
+  houtduif:'Common_Wood_Pigeon.webp',
+  spreeuw:'Common_Starling.webp',
+  ekster:'Eurasian_Magpie.webp',
+  roodborst:'European_Robin.webp'
+};
+// Source width and height, followed by the visible artwork's left, top, right and bottom.
+const profileArtFrames = {
+    koolmees: [1122, 1402, 21, 335, 1083, 1191],
+    huismus: [1122, 1402, 32, 339, 1077, 1201],
+    pimpelmees: [1122, 1402, 21, 338, 1079, 1162],
+    merel: [1122, 1402, 22, 348, 1097, 1187],
+    vink: [1122, 1402, 28, 345, 1081, 1176],
+    kauw: [1122, 1402, 31, 335, 1083, 1222],
+    houtduif: [1122, 1402, 23, 313, 1092, 1234],
+    spreeuw: [1122, 1402, 29, 339, 1093, 1183],
+    ekster: [1122, 1402, 12, 379, 1110, 1131],
+    roodborst: [1122, 1402, 24, 335, 1065, 1177]
+};
+const clockFmt = new Intl.DateTimeFormat('nl-NL', {timeZone:'Europe/Amsterdam', hour:'2-digit', minute:'2-digit', hour12:false});
+const weatherDateFmt = new Intl.DateTimeFormat('en-US', {timeZone:'Europe/Amsterdam', weekday:'short', month:'short', day:'numeric'});
+const dateKeyFmt = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Amsterdam', year:'numeric', month:'2-digit', day:'2-digit'});
+const countFmt = new Intl.NumberFormat('en-GB');
+const mainRoutes = new Map([['dashboard','#garden'],['overview','#analytics/summary'],['science','#science'],['camera','#camera']]);
+let activeView = 'dashboard';
+let lastMainView = 'dashboard';
+let currentBirdId = null;
+let profileOrigin = 'dashboard';
+let focusReturnId = null;
+let resizeFrame = null;
+
+function birdImage(bird) {
+  return 'assets/retro_psychedelic/'+retroImages[bird.id];
+}
+
+function speciesArtwork(scientificName) {
+  const bird = byScientificName.get(scientificName);
+  return bird ? birdImage(bird) : 'assets/retro_psychedelic/' +
+    scientificName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.webp';
+}
+
+function speciesHref(scientificName) {
+  return '#analytics/species/' + encodeURIComponent(scientificName);
+}
+
+function clock(refit = false) {
+  if (activeView !== 'dashboard' || document.hidden) return;
+  const now = new Date();
+  const time = $('clock');
+  const date = $('weather-date');
+  const displayedTime = clockFmt.format(now);
+  const displayedDay = dateKeyFmt.format(now);
+  const timeChanged = time.textContent !== displayedTime;
+  const dayChanged = date.dateTime !== displayedDay;
+  if (!refit && !timeChanged && !dayChanged) return;
+  if (timeChanged) time.textContent = displayedTime;
+  if (dayChanged) {
+    date.dateTime = displayedDay;
+    date.textContent = weatherDateFmt.format(now).replace(/\d+$/, value => {
+      const day = Number(value);
+      const suffix = day>=11 && day<=13 ? 'th' : (['th','st','nd','rd'][day%10] ?? 'th');
+      return value + suffix;
+    });
+  }
+  date.style.fontSize = '';
+  const timeWidth = time.offsetWidth;
+  const dateWidth = date.offsetWidth;
+  if (timeWidth && dateWidth) {
+    const naturalSize = parseFloat(getComputedStyle(date).fontSize);
+    const scale = Math.max(.78, Math.min(1.15, timeWidth/dateWidth));
+    date.style.fontSize = Math.max(11, naturalSize*scale) + 'px';
+  }
+}
+
+function renderProfile(id) {
+  const b=byId.get(id);if(!b)return;
+  const [width,height,left,top,right,bottom] = profileArtFrames[id];
+  const art = $('profile-artwork');
+  const image = $('profile-image');
+  const padding = 5;
+  art.setAttribute('viewBox',`${left-padding} ${top-padding} ${right-left+2*padding} ${bottom-top+2*padding}`);
+  art.setAttribute('aria-label',`${b.nl} (${b.en})`);
+  image.setAttribute('width',width);
+  image.setAttribute('height',height);
+  image.setAttribute('href',birdImage(b));
+  $('profile-title').textContent=b.nl;
+  $('profile-english').textContent=b.en;
+  $('profile-latin').textContent=b.latin;
+  $('profile-description').textContent=b.description;
+  $('profile-habitat').textContent=b.habitat;
+  $('profile-diet').textContent=b.diet;
+  $('profile-sound').textContent=b.sound;
+  $('profile-ebird').href='https://ebird.org/species/'+b.ebird;
+  $('profile-ebird').setAttribute('aria-label','Learn more about '+b.en+' on eBird (opens in a new tab)');
+  $('profile-source').href=b.source;
+  $('profile-source').setAttribute('aria-label','Profile source: Vogelbescherming, '+b.nl+' (opens in a new tab)');
+  $('profile-history-link').href=speciesHref(b.latin);
+}
+
+function setLocation(hash,state,replace=false) {
+  try {history[replace?'replaceState':'pushState'](state,'',hash);renderRoute();}
+  catch(error) {location.hash=hash;}
+}
+function openBird(id) {
+  if(!byId.has(id))return;
+  profileOrigin='dashboard';
+  focusReturnId=id;
+  setLocation('#bird/'+id,{profile:true,enteredFromApp:true,origin:profileOrigin});
+}
+function goMain(view) {
+  setLocation(mainRoutes.get(view),{view});
+}
+function openBirdAnalytics() {
+  const bird = byId.get(currentBirdId);
+  if (bird) setLocation(speciesHref(bird.latin), {view: 'overview', profileBackSteps: 1});
+}
+function isPlainLinkClick(event) {
+  return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+}
+function backFromProfile() {
+  if(history.state?.profile && history.state?.enteredFromApp)history.back();
+  else goMain(profileOrigin);
+}
+function renderRoute() {
+  const hash=location.hash;
+  const match=hash.match(/^#bird\/([a-z]+)$/);
+  const previous=activeView;
+  if(match && byId.has(match[1])) {
+    activeView='profile';currentBirdId=match[1];
+    profileOrigin=mainRoutes.has(history.state?.origin)?history.state.origin:lastMainView;
+    renderProfile(currentBirdId);
+    document.title=byId.get(currentBirdId).nl+' \u00b7 Amsterdam birds';
+  } else {
+    if(hash==='#science')activeView='science';
+    else if(hash==='#camera')activeView='camera';
+    else activeView=hash==='#overview'||hash.startsWith('#analytics/')?'overview':'dashboard';
+    lastMainView=activeView;currentBirdId=null;
+    const pageTitle={overview:'Analytics',science:'Scientific data',camera:'Bird camera'}[activeView];
+    document.title=pageTitle?pageTitle+' \u00b7 Amsterdam birds':'Amsterdam birds';
+  }
+  for(const name of ['dashboard','overview','science','camera','profile'])$(name+'-view').hidden=activeView!==name;
+  $('app').dataset.view=activeView;
+  window.GardenAnalytics?.navigate(activeView==='overview'?hash:null);
+  if(activeView==='science' && previous!=='science')window.GardenScience?.show();
+  if(activeView==='camera' && previous!=='camera')window.GardenCamera?.show();
+  else if(activeView!=='camera' && previous==='camera')window.GardenCamera?.hide();
+  window.GardenCamera?.syncAlert?.();
+  $('dashboard-shortcuts').hidden=activeView!=='dashboard'&&activeView!=='profile';
+  $('science-toggle').hidden=activeView!=='dashboard';
+  $('camera-toggle').hidden=activeView!=='dashboard';
+  if (dashboardParams.get('guide') === '1' && parent !== window) {
+    const noteView = activeView === 'overview' && hash !== '#overview' && hash !== mainRoutes.get('overview')
+      ? null
+      : activeView;
+    parent.postMessage({type:'chirp-dashboard-view',view:noteView}, location.protocol === 'file:' ? '*' : location.origin);
+  }
+  requestAnimationFrame(()=>{
+    if(activeView==='dashboard')clock(true);
+    if(activeView==='science' && previous!=='science') {
+      $('science-view').scrollTop=0;$('science-title').focus({preventScroll:true});
+    } else if(activeView==='camera' && previous!=='camera') {
+      $('camera-view').scrollTop=0;$('camera-title').focus({preventScroll:true});
+    } else if(activeView==='dashboard' && previous==='science') {
+      $('science-toggle').focus({preventScroll:true});
+    } else if(activeView==='dashboard' && previous==='camera') {
+      $('camera-toggle').focus({preventScroll:true});
+    } else if(activeView==='profile') {
+      $('profile-view').scrollTop=0;$('profile-title').focus({preventScroll:true});
+    } else if(previous==='profile' && activeView==='dashboard' && focusReturnId) {
+      $('birds').querySelector(`[data-bird="${focusReturnId}"]`)?.focus({preventScroll:true});
+    }
+  });
+}
+$('view-toggle').addEventListener('click',()=>{
+  if(activeView==='profile')openBirdAnalytics();
+  else goMain('overview');
+});
+$('science-toggle').addEventListener('click',()=>goMain('science'));
+$('science-back').addEventListener('click',()=>goMain('dashboard'));
+$('camera-toggle').addEventListener('click',()=>goMain('camera'));
+$('camera-back').addEventListener('click',()=>goMain('dashboard'));
+$('camera-alert-btn').addEventListener('click',()=>goMain('camera'));
+$('profile-history-link').addEventListener('click',event=>{
+  if (!isPlainLinkClick(event)) return;
+  event.preventDefault();
+  openBirdAnalytics();
+});
+$('overview-view').addEventListener('click',event=>{
+  const steps = history.state?.profileBackSteps;
+  const link = event.target.closest('a[href^="#analytics/"]');
+  if (!steps || !link || !isPlainLinkClick(event)) return;
+  event.preventDefault();
+  if (link.hash !== location.hash) setLocation(link.hash, {view: 'overview', profileBackSteps: steps + 1});
+});
+$('analytics-back').addEventListener('click',()=>{
+  const steps = history.state?.profileBackSteps;
+  if (steps) history.go(-steps);
+  else {
+    goMain('dashboard');
+    $('view-toggle').focus({preventScroll:true});
+  }
+});
+$('profile-back').addEventListener('click',backFromProfile);
+window.addEventListener('popstate',renderRoute);
+window.addEventListener('hashchange',renderRoute);
+window.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  if(activeView==='profile'){
+    event.preventDefault();
+    backFromProfile();
+  }
+});
+window.addEventListener('resize',()=>{
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame=requestAnimationFrame(()=>clock(true));
+});
+
+clock();
+document.fonts.ready.then(()=>clock(true));
+document.addEventListener('visibilitychange',()=>clock(true));
+setInterval(clock,10000);
+
+renderRoute();
+
+</script>
+<script src="scripts/spectrogram.js"></script>
+<script src="scripts/analytics-samples.js"></script>
+<script src="scripts/garden-detections.js"></script>
+<script src="scripts/analytics.js"></script>
+<script src="scripts/science-samples.js"></script>
+<script src="scripts/science.js"></script>
+<script src="scripts/camera.js"></script>
+<script src="scripts/garden-weather.js"></script>
+</body></html>

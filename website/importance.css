@@ -1,0 +1,257 @@
+#importance { padding: 0; align-items: stretch; }
+
+.importance-landscape {
+  --importance-sticky-top: 0px;
+  --importance-screen: calc(100svh - var(--importance-sticky-top));
+  position: relative;
+  background: var(--paper);
+}
+
+.importance-landscape.has-scroll-visuals { min-height: calc(4.35 * var(--importance-screen)); }
+.importance-scroll-stops { display: none; }
+.has-scroll-visuals .importance-scroll-stops { display: block; pointer-events: none; }
+.importance-scroll-stops span {
+  position: absolute;
+  inset-block-start: calc(var(--scene-position, 0) * var(--importance-screen));
+  inset-inline-start: 0;
+  width: 1px;
+  height: var(--importance-screen);
+}
+
+.has-scroll-visuals .importance-stage {
+  position: sticky;
+  inset-block-start: var(--importance-sticky-top);
+  height: var(--importance-screen);
+  overflow: clip;
+  isolation: isolate;
+}
+.has-scroll-visuals .importance-stage-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.importance-visual { display: none; }
+.has-scroll-visuals .importance-visual, .has-scroll-visuals .importance-panels {
+  position: absolute;
+  inset: 0;
+}
+.has-scroll-visuals .importance-visual { display: block; pointer-events: none; }
+.has-scroll-visuals .importance-panels {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.has-scroll-visuals .importance-panel {
+  grid-area: 1 / 1;
+  min-height: 0;
+  pointer-events: none;
+}
+.has-scroll-visuals .importance-panel:not(.importance-panel--world) { opacity: 0; }
+
+.importance-globe {
+  --amsterdam-x: 46.3%;
+  --amsterdam-y: 45.9%;
+  position: absolute;
+  inset: 53% auto auto 66%;
+  width: max(106svh, 70vw);
+  translate: -50% -50%;
+  transform-origin: var(--amsterdam-x) var(--amsterdam-y);
+}
+.importance-globe img { display: block; width: 100%; height: auto; }
+.importance-map-world {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+.importance-map-world > img { position: absolute; display: block; }
+.importance-city-map { inset: 0; width: 100%; height: 100%; }
+/* The close-up is the same map area, placed at the original bounds. */
+.importance-city-detail {
+  inset: 31.1595% auto auto 16.9292%;
+  width: 16.6667%;
+  height: 16.6667%;
+  opacity: 0;
+}
+.importance-garden-image, .importance-garden-wash, .importance-scene-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.importance-garden-image {
+  object-fit: cover;
+  transform: scale(1.05);
+}
+.importance-garden-wash, .importance-scene-veil { background: var(--paper-light); }
+
+/* Keep the moving layers ready only while the scene is near the viewport. */
+.has-scroll-visuals .is-near-view :is(.importance-globe, .importance-map-world) {
+  will-change: transform, opacity;
+}
+.has-scroll-visuals .is-near-view :is(.importance-garden-image, .importance-garden-wash, .importance-scene-veil, .importance-panel) {
+  will-change: opacity;
+}
+
+.importance-panel {
+  position: relative;
+  display: grid;
+  min-height: var(--importance-screen);
+  padding: var(--page-vertical) var(--page-right) var(--page-vertical) var(--page-left);
+}
+/* The same full-height scenes remain readable with motion reduced or JavaScript disabled. */
+.importance-panel--world {
+  background: url('assets/importance/europe-globe.webp') no-repeat 82% center / min(95svh, 73%) auto;
+}
+.importance-panel--city { background: url('assets/importance/amsterdam-map-1920.webp') center / cover; }
+.importance-panel--garden, .importance-panel--purpose { overflow: clip; }
+.importance-panel--garden {
+  --still-picture: url('assets/importance/garden-soft.webp');
+  --still-wash: 25%;
+}
+.importance-panel--purpose {
+  --still-picture: url('assets/importance/garden-blurred.webp');
+  --still-wash: 63%;
+}
+.importance-panel--garden::before, .importance-panel--purpose::before {
+  position: absolute;
+  inset: -0.75rem;
+  content: '';
+  --wash-color: color-mix(in srgb, var(--paper-light) var(--still-wash), transparent);
+  background: linear-gradient(var(--wash-color), var(--wash-color)), var(--still-picture) center / cover;
+}
+.has-scroll-visuals .importance-panel { background: none; }
+.has-scroll-visuals .importance-panel::before { content: none; }
+
+.importance-panel-content {
+  --importance-card-padding: clamp(0.65rem, 1.8cqw, 1.5rem);
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  align-items: center;
+  container-type: inline-size;
+}
+.importance-panel--world .importance-panel-content { grid-template-rows: auto 1fr; gap: clamp(1.3rem, 3.2svh, 3rem); }
+.importance-panel--world .importance-copy { align-self: center; margin-block-end: clamp(1.25rem, 8svh, 6rem); }
+.importance-section-heading { width: fit-content; }
+.importance-city-content { grid-template-rows: 1fr auto; gap: clamp(0.8rem, 3svh, 2rem); }
+
+.importance-text-backdrop {
+  position: relative;
+  z-index: 0;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+.importance-text-backdrop::before {
+  position: absolute;
+  z-index: -1;
+  inset: -1.35rem -2.35rem;
+  pointer-events: none;
+  content: '';
+  background: rgb(250 246 237 / 86%);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+              linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+
+.importance-copy { display: grid; gap: 0.72rem; }
+#importance .importance-copy h3 {
+  color: var(--green-dark);
+  font-size: clamp(1.06rem, 4.65cqw, 3.8rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.importance-copy > p { max-width: 62ch; font-size: var(--section-text); }
+.importance-panel--world .importance-copy > p:last-child { max-width: 43ch; }
+.importance-copy .importance-subtitle { color: var(--green-dark); font-size: clamp(0.82rem, 2.45cqw, 1.6rem); font-weight: 700; }
+#importance :is(h2,h3,p)::before { content: none; }
+
+.importance-stat {
+  display: grid;
+  gap: 0.4rem;
+  width: fit-content;
+  max-width: 100%;
+  align-self: end;
+  padding: clamp(0.85rem, 2.2vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: rgb(250 246 237 / 96%);
+}
+.importance-stat p:first-child { color: var(--green-dark); font-size: clamp(1.28rem, 3.35cqw, 2.65rem); line-height: 1.2; font-weight: 700; }
+.importance-count { font-variant-numeric: tabular-nums; min-inline-size: 3ch; display: inline-block; }
+.importance-stat-note { font-size: clamp(0.95rem, 1.45vw, 1.16rem); }
+.importance-stat-source { color: var(--muted); font-size: 0.82rem; }
+.importance-stat-source a { text-underline-offset: 0.17em; }
+.has-scroll-visuals .importance-stat-source a[tabindex="0"] { pointer-events: auto; }
+
+.importance-garden-content {
+  grid-template-rows: repeat(3, auto);
+  align-content: center;
+  gap: clamp(0.65rem, 3.2svh, 2.35rem);
+}
+.importance-garden-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(0.65rem, 2vw, 1.6rem);
+}
+.importance-garden-card,
+:is(.importance-city-content, .importance-garden-content) .importance-text-backdrop {
+  padding: var(--importance-card-padding);
+}
+:is(.importance-city-content, .importance-garden-content) .importance-text-backdrop::before { inset: 0; }
+.importance-garden-card {
+  width: 100%;
+  background: rgb(250 246 237 / 96%);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+}
+#importance .importance-garden-heading h3 {
+  font-size: clamp(1.25rem, 4.25cqw, 3.8rem);
+  white-space: normal;
+  text-wrap: balance;
+}
+.importance-garden-notes .importance-text-backdrop {
+  width: 100%;
+  font-size: clamp(0.94rem, 1.7cqw, 1.24rem);
+}
+.importance-garden-notes > :last-child { margin-block-start: clamp(0.3rem, 1.6svh, 1rem); }
+.importance-garden-question {
+  color: var(--green-dark);
+  font-weight: 700;
+  font-size: clamp(1rem, 1.9cqw, 1.5rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.importance-purpose { display: grid; gap: clamp(0.8rem, 2.6vw, 2rem); }
+.importance-purpose::before { background: rgb(250 246 237 / 78%); }
+
+.importance-purpose-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 9.5cqw, 8rem) minmax(0, 1fr); align-items: stretch; }
+.importance-purpose-grid article { display: grid; gap: 0.75rem; align-content: start; padding: clamp(0.4rem, 2vw, 1.45rem) 0; }
+.importance-purpose-grid h4 { color: var(--green-dark); font-size: clamp(1.15rem, 2.7cqw, 2rem); }
+.importance-purpose-lead { font-weight: 700; }
+.importance-purpose-divider { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; min-height: 100%; }
+.importance-purpose-divider::before, .importance-purpose-divider::after { content: ''; width: 1px; min-height: 1rem; background: var(--line); }
+.importance-purpose-divider img { display: block; width: min(100%, 6rem); height: 4.4rem; object-fit: contain; }
+
+@media (max-width: 720px) {
+  .importance-landscape { --importance-sticky-top: var(--mobile-nav-height, 7.5rem); }
+  .importance-globe { inset: 62% auto auto 57%; width: max(106vw, 57svh); }
+  .importance-panel--world { background-position: 55% 75%; background-size: max(108vw, 54svh) auto; }
+  .importance-panel--world .importance-copy { align-self: start; margin-block-start: 1.25rem; margin-block-end: 0; }
+  .importance-text-backdrop::before { inset-inline: -1rem; }
+}
+
+@media (max-width: 550px) {
+  #importance .importance-copy h3 { font-size: 4.95cqw; }
+  .importance-garden-content { gap: clamp(0.65rem, 2.15svh, 1.25rem); }
+  .importance-garden-notes { grid-template-columns: minmax(0, 1fr); }
+  .importance-garden-notes .importance-text-backdrop { width: 96%; }
+  .importance-garden-notes > :last-child { justify-self: end; margin-block-start: 0; }
+  .importance-purpose-grid { grid-template-columns: minmax(0, 1fr); }
+  .importance-purpose-divider { grid-template: auto / 1fr auto 1fr; min-height: 0; align-items: center; }
+  .importance-purpose-divider::before, .importance-purpose-divider::after { width: 100%; height: 1px; min-height: 0; }
+}
+

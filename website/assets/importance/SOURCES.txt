@@ -1,0 +1,6 @@
+Globe: Minimalist Europe-Centered Globe, supplied project illustration.
+Amsterdam map: rendered from the Amsterdam BRT10-Basis / TRN_binnentuin map and courtyard paths supplied in the visualization HTML.
+Amsterdam close-up: BRT Achtergrondkaart, Kadaster / PDOK (CC BY 4.0), with supplied courtyard geometry overlaid.
+https://www.pdok.nl/ogc-webservices/-/article/basisregistratie-topografie-achtergrondkaarten-brt-a-
+Garden photograph: MVI_3804_0s.png, supplied by the project team.
+Private green space (21%): figure supplied by the project team.
