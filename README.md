@@ -1,7 +1,9 @@
 # Making Sense of Urban Gardens
-MSc MADE Living Lab
-Group 8
-Case Initiator: MIT Senseable City Lab Amsterdam
+## MSc MADE Living Lab
+
+### Group 8
+
+#### Case Initiator: MIT Senseable City Lab Amsterdam
 
 
 Project by:
