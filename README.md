@@ -1,6 +1,8 @@
 # Making Sense of Urban Gardens
 MSc MADE Living Lab
 Group 8
+Case Initiator: MIT Senseable City Lab Amsterdam
+
 
 Project by:
 Coco Wolfs, Jayden de Just, Liam Cunningham, and Yunsu Jang
